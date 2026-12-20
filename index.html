@@ -1847,10 +1847,11 @@ function buildNotes3D(){
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.76, 0.014), [edgeMat, edgeMat, edgeMat, edgeMat, frontMat, backMat]);
     mesh.add(new THREE.Line(sGeo, sMat));            /* 挂绳，跟随便签一起移动 */
     mesh.position.set(x, y, z);
-    mesh.rotation.y = Math.PI / 2 - a;
-    const rz = (rnd() - 0.5) * 0.3;
+    const faceYaw = Math.PI / 2 - a; /* +Z 面朝向树外的径向方向 */
+    mesh.rotation.set(0, faceYaw, 0);
+    const rz = (rnd() - 0.5) * 0.12;
     mesh.rotation.z = rz;
-    mesh.userData = { tx: x, ty: y, tz: z, a: a, rz: rz, landed: false, ph: rnd() * 6.28, collisionRadius: 0.48, mass: 0.65 + rnd() * 0.7, restitution: 0.42 + rnd() * 0.18, vel: new THREE.Vector3(), anchor: new THREE.Vector3(x,y,z), angularVel: (rnd()-.5)*0.7, physicsReady: false };
+    mesh.userData = { tx: x, ty: y, tz: z, a: a, rz: rz, baseRX: 0, baseRY: faceYaw, baseRZ: rz, swayX: 0, swayY: 0, swayVX: 0, swayVY: 0, landed: false, ph: rnd() * 6.28, collisionRadius: 0.48, mass: 0.65 + rnd() * 0.7, restitution: 0.42 + rnd() * 0.18, vel: new THREE.Vector3(), anchor: new THREE.Vector3(x,y,z), angularVel: (rnd()-.5)*0.7, physicsReady: false };
     mesh.scale.setScalar(0.001);
     treeGroup.add(mesh);
     noteMeshes.push(mesh);
@@ -2202,8 +2203,14 @@ function animate(){
     u.angularVel += (-m.rotation.z + u.rz) * 8.0 * dt;
     u.angularVel *= Math.exp(-1.7 * dt);
     m.rotation.z += u.angularVel * dt;
-    m.rotation.x += (-m.rotation.x) * Math.min(1, dt * 2.0);
-    m.rotation.y += (-m.rotation.y) * Math.min(1, dt * 2.0);
+    /* 保留每张便签朝外的初始朝向；滑动产生弹簧式扭摆，松手后阻尼回正。 */
+    u.swayVX += (-u.swayX * 13.5) * dt;
+    u.swayVY += (-u.swayY * 11.0) * dt;
+    const swayDamp = Math.exp(-3.8 * dt);
+    u.swayVX *= swayDamp; u.swayVY *= swayDamp;
+    u.swayX += u.swayVX * dt; u.swayY += u.swayVY * dt;
+    m.rotation.x = u.baseRX + u.swayX;
+    m.rotation.y = u.baseRY + u.swayY;
   }
   /* 便签之间按质量分配穿透修正，并施加恢复系数冲量 */
   for(let i = 0; i < noteMeshes.length; i++){
@@ -2290,6 +2297,16 @@ sceneEl.addEventListener('pointermove', function(e){
   p.x = e.clientX; p.y = e.clientY;
   if(pointers.size === 1){
     const dth = -dx * 0.0058, dph = -dy * 0.0038;
+    /* 相机滑动的角速度传递给树上便签，产生同方向滞后摆动。 */
+    const dragX = clamp(dph * 5.0, -0.75, 0.75);
+    const dragY = clamp(-dth * 5.0, -0.75, 0.75);
+    for(let ni = 0; ni < noteMeshes.length; ni++){
+      const nu = noteMeshes[ni].userData;
+      if(!nu.landed) continue;
+      const phase = nu.ph || 0;
+      nu.swayVX += dragX * (0.72 + 0.28 * Math.sin(phase));
+      nu.swayVY += dragY * (0.72 + 0.28 * Math.cos(phase));
+    }
     cam.theta += dth;
     cam.phi = clamp(cam.phi + dph, 0.55, 1.62);
     const nowT = performance.now();
