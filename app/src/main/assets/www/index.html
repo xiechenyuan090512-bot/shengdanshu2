@@ -9,6 +9,8 @@
 <title>圣诞树 · 助力宝贝回家</title>
 <script src="./config.js"></script>
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700;800;900&family=Noto+Serif+SC:wght@400;500;600;700;800;900&family=Source+Han+Serif+SC:wght@400;500;600;700;800&family=LXGW+WenKai:wght@400;700&display=swap');
+
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#050d0a;
   font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
@@ -361,6 +363,11 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#050d0a;
     linear-gradient(180deg,rgba(0,0,0,.12),transparent 25%,transparent 72%,rgba(0,0,0,.23));
 }
 
+
+/* 在线随机手写字体：字体加载失败时回退到系统中文字体 */
+.note3d{transform-style:preserve-3d;box-shadow:0 12px 26px rgba(0,0,0,.38),0 3px 6px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.8);}
+.note3d::after{content:"";position:absolute;top:-7px;left:50%;width:34px;height:13px;transform:translateX(-50%) rotate(-3deg);background:linear-gradient(180deg,rgba(255,255,230,.78),rgba(204,184,130,.38));border:1px solid rgba(130,108,66,.15);box-shadow:0 2px 4px rgba(0,0,0,.13);}
+.n-text{font-family:var(--wish-font,"Noto Sans SC",sans-serif);font-size:10px;line-height:1.45;text-shadow:0 .25px .3px rgba(50,35,15,.2);}
 </style>
 </head>
 <body>
@@ -914,40 +921,73 @@ const COLORS = [
   'radial-gradient(ellipse at 18% 14%,rgba(255,255,255,.74),transparent 46%),repeating-linear-gradient(0deg,rgba(55,82,114,.035) 0 1px,transparent 1px 4px),linear-gradient(145deg,#f3faff 0%,#d7e7f5 58%,#b7cee4 100%)',
   'radial-gradient(ellipse at 18% 14%,rgba(255,255,255,.75),transparent 46%),repeating-linear-gradient(0deg,rgba(112,76,30,.035) 0 1px,transparent 1px 4px),linear-gradient(145deg,#fff9e9 0%,#f5e3c2 58%,#e9cca0 100%)'
 ];
-const WISHES = [
-  '圣诞快乐，愿你的世界永远亮着灯',
-  '愿圣诞老人把快乐塞满你的袜子',
-  '平安夜有雪，圣诞节有你',
-  '愿你被这世界温柔以待',
-  '愿你今年的愿望都能实现',
-  '愿你的每一天都有小惊喜',
-  '祝你圣诞快乐，新年顺利',
-  '愿你身边常有人陪',
-  '愿你的口袋装满礼物和好运',
-  '愿你被爱包围，被幸福环绕',
-  '愿你笑口常开，烦恼统统走开',
-  '圣诞树下，愿你所愿皆所得',
-  '愿你冬天不冷，心里有光',
-  '愿你的生活像礼物盒一样充满惊喜',
-  '祝你圣诞快乐，前程似锦',
-  '愿你所有的等待都值得',
-  '愿你被这个世界温柔相待',
-  '愿你的努力都被看见',
-  '祝你平安喜乐，万事胜意',
-  '愿你拥有一个温暖的冬天',
-  '愿你的眼睛一直有光',
-  '愿你所有的美好都如期而至',
-  '祝你圣诞快乐，天天开心',
-  '愿你被幸运眷顾',
-  '愿你的每一个明天都比今天更好',
-  '愿你心里住着一个圣诞老人',
-  '愿你被爱，也懂得爱',
-  '愿你所到之处皆是温暖',
-  '愿你今年收到最想要的礼物',
-  '圣诞快乐，愿你好梦',
-  '愿你被世界温柔以待，圣诞快乐',
-  '愿你的每天都闪闪发光'
+const FALLBACK_WISHES = [
+  '愿你心有暖阳，所遇皆是温柔。','愿新的一年，平安喜乐，万事顺意。','愿每一份努力都有回响，每一个梦想都能发芽。',
+  '愿你被爱包围，也拥有爱自己的勇气。','愿冬日有暖炉，归途有灯火，身边有牵挂。','愿好运像雪花一样，悄悄落满你的肩头。',
+  '愿生活有惊喜，日子有盼头，眼里有星光。','愿你所念皆如愿，所行皆坦途。','愿每个平凡的日子，都藏着不平凡的快乐。',
+  '愿烦恼随风散去，幸福如约而至。','愿你一路向暖，岁岁安康。','愿所有美好都在这个冬天与你相逢。',
+  '愿你抬头有星光，低头有温暖，前路有希望。','愿心中的小小愿望，都慢慢长成现实。','愿你永远有重新出发的勇气。',
+  '愿爱与好运常伴左右，圣诞快乐。','愿每一次相聚都有欢笑，每一次分别都有期待。','愿你的世界灯火可亲，温柔常在。',
+  '愿新岁胜旧岁，欢愉且胜意。','愿你收获的不止礼物，还有满满的爱。','愿每一场雪都带来新的好消息。',
+  '愿你所到之处皆有阳光，所遇之人皆有善意。','愿生活热气腾腾，日子闪闪发光。','愿你的心愿乘着星光，准时抵达。',
+  '愿健康、快乐、勇气和好运都来到你身边。','愿每个清晨都有期待，每个夜晚都能安心。','愿你有被坚定选择的幸福。',
+  '愿这个圣诞，温暖从树梢一直落进心里。','愿你一路有朋友，四季有花开。','愿所有等待都有答案，所有付出都有收获。',
+  '愿你笑容常在，心底无尘，眼中有光。','愿世界温柔以待，愿你自在如风。'
 ];
+let WISHES = FALLBACK_WISHES.slice();
+const ONLINE_FONTS = ['"Noto Sans SC",sans-serif','"Noto Serif SC",serif','"Source Han Serif SC",serif','"LXGW WenKai",serif'];
+let wishFontFamily = ONLINE_FONTS[0];
+function pickRandom(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+async function loadOnlineWishPack(){
+  /* 在线获取句子，规范化去重后包装为祝福；不足时用唯一备用祝福补齐。 */
+  const online = [];
+  try{
+    const jobs = Array.from({length:36}, function(){
+      return fetch('https://v1.hitokoto.cn/?c=i&encode=json',{cache:'no-store'}).then(function(r){if(!r.ok) throw new Error('HTTP '+r.status);return r.json();}).then(function(d){return d && d.hitokoto ? String(d.hitokoto).trim() : '';}).catch(function(){return '';});
+    });
+    const results = await Promise.race([Promise.all(jobs),new Promise(function(resolve){setTimeout(function(){resolve([]);},5000);})]);
+    results.forEach(function(line){
+      const clean = line.replace(/[。！!？?]+$/,'').replace(/\s+/g,' ').trim();
+      if(clean && clean.length < 30 && !online.some(function(x){return x.toLowerCase()===clean.toLowerCase();})) online.push(clean);
+    });
+  }catch(e){}
+  const wrappers = [
+    function(x){return '愿你'+x+'，圣诞快乐。';},
+    function(x){return '愿新的一年，'+x+'，喜乐常伴。';},
+    function(x){return '把温暖送给你：愿你'+x+'。';},
+    function(x){return '愿这个冬天，'+x+'，每一天都有好心情。';}
+  ];
+  const unique = [], seen = new Set();
+  function addWish(value){
+    const text = String(value||'').replace(/\s+/g,' ').trim();
+    const key = text.toLocaleLowerCase().replace(/[，。！？、,.!?：:；;\s]/g,'');
+    if(text && !seen.has(key)){seen.add(key);unique.push(text);}
+  }
+  online.forEach(function(line,index){addWish(wrappers[index % wrappers.length](line));});
+  FALLBACK_WISHES.forEach(addWish);
+  const extra = [
+    '愿你的每一次努力都有回响，所有期待都如期而至。','愿你被爱包围，也有拥抱世界的勇气。',
+    '愿平凡的日子里藏着惊喜，温柔的时光里满是欢喜。','愿你眼里有光，心中有爱，脚下有路。',
+    '愿好运像雪花一样纷纷扬扬，落在你的身旁。','愿每一份认真都被珍惜，每一个梦想都能发芽。',
+    '愿你有热爱可奔赴，有家人可牵挂，有朋友可分享。','愿冬日有暖阳，夜晚有星光，归途有人等。',
+    '愿你所求皆所愿，所行皆坦途，所遇皆美好。','愿新年带来新的可能，也带来踏实的幸福。',
+    '愿你心怀欢喜迎接每一天，带着从容走向远方。','愿生活给你答案，也给你继续热爱的力量。'
+  ];
+  extra.forEach(addWish);
+  /* 32 张便签必须一一对应不同祝福；极端离线情况下也生成确定性唯一文案。 */
+  const endings = ['平安顺遂','喜乐常在','心想事成','温暖常伴','万事胜意','自在从容','日日有盼','岁岁安康','好运连连','笑口常开','梦想成真','前路灿烂'];
+  let n=0;
+  while(unique.length < NOTE_COUNT){
+    addWish('愿你圣诞的每一刻都充满光亮，'+endings[n % endings.length]+'，收获独一份的幸福（祝福 '+(n+1)+'）。');
+    n++;
+  }
+  /* Fisher-Yates 洗牌，避免 sort(Math.random()) 的偏差。 */
+  for(let i=unique.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=unique[i];unique[i]=unique[j];unique[j]=t;}
+  WISHES = unique.slice(0,NOTE_COUNT);
+  wishFontFamily = pickRandom(ONLINE_FONTS);
+  try{ if(document.fonts && document.fonts.load) await Promise.race([document.fonts.load('22px '+wishFontFamily),new Promise(function(r){setTimeout(r,1800);})]); }catch(e){}
+  return WISHES;
+}
 
 let wallNotes = [], wallPos = [], wallRots = [];
 let userName = '朋友';
@@ -966,6 +1006,7 @@ function buildWall(name){
     el.style.background = COLORS[i % COLORS.length];
     const tx = document.createElement('div');
     tx.className = 'n-text';
+    tx.style.setProperty('--wish-font', wishFontFamily);
     tx.textContent = '\u3000\u3000TO.' + name + '\n' + WISHES[i % WISHES.length];
     el.appendChild(tx);
     worldEl.appendChild(el);
@@ -1009,8 +1050,9 @@ function scatterIn(){
       'translate3d(' + p.x + 'px,' + p.y + 'px,0) rotateZ(' + wallRots[i] + 'deg)';
   }
 }
-function startWall(name){
+async function startWall(name){
   userName = name;
+  await loadOnlineWishPack();
   wallEl.classList.remove('hidden');
   buildWall(name);
   void worldEl.offsetWidth;
@@ -1081,9 +1123,12 @@ let animating = false, sceneStarted = false;
 let sceneTime = 0, sparkGain = 0, flareBoost = 0, starLand = 0;
 let lastFrameTime = performance.now();
 
-const TREE = { y0: 1.45, y1: 6.75, rmax: 2.7, rings: 14, tiers: 7, starY: 7.05 };
+const TREE = { y0: 1.45, y1: 12.05, rmax: 2.7, rings: 22, tiers: 11, starY: 12.45 };
+/* 所有枝叶、装饰与便签位置均从树高派生，避免只改树高参数造成错位。 */
+const TREE_FOLIAGE_TOP = TREE.y1 - 0.4;
+const TREE_DECOR_TOP = TREE.y1 - 0.75;
 const MOUND_R = 5.0;           /* 雪丘半径 */
-const cam = { theta: 0.7, phi: 1.38, dist: 16, targetY: 3.6 };
+const cam = { theta: 0.7, phi: 1.38, dist: 22, targetY: (TREE.y0 + TREE.starY) * 0.5 };
 const camVel = { theta: 0, phi: 0 };
 let camIntroActive = false, idleSince = 0, autoSpeed = 0, userTouched = false;
 const pointers = new Map();
@@ -1315,15 +1360,15 @@ function makeNoteTexture(name, text){
   /* 文字采用偏手写的印刷效果，并加极浅的墨迹边缘 */
   ctx.textAlign = 'left'; ctx.textBaseline = 'top';
   ctx.fillStyle = 'rgba(73,55,29,.11)';
-  ctx.font = 'bold 25px "KaiTi","STKaiti","Songti SC",serif';
+  ctx.font = 'bold 25px ' + wishFontFamily;
   ctx.fillText('TO. ' + name, 37, 74);
   ctx.fillStyle = '#49391f';
-  ctx.font = 'bold 25px "KaiTi","STKaiti","Songti SC",serif';
+  ctx.font = 'bold 25px ' + wishFontFamily;
   ctx.fillText('TO. ' + name, 36, 73);
   ctx.strokeStyle = 'rgba(112,86,44,.13)'; ctx.lineWidth = 1;
   ctx.beginPath(); ctx.moveTo(36, 111); ctx.lineTo(476, 111); ctx.stroke();
 
-  ctx.font = '21px "KaiTi","STKaiti","Songti SC",serif';
+  ctx.font = '22px ' + wishFontFamily;
   const fullLines = wrapText(ctx, text, 420);
   ctx.fillStyle = 'rgba(64,49,26,.94)';
   let y = 135;
@@ -1475,7 +1520,7 @@ function buildFoliage(){
   });
   const perTier = Math.round(TREE.rings / TREE.tiers);
   const anchors = { tips: [], pts: [] };
-  const ringY = function(r){ return TREE.y0 + (r / (TREE.rings - 1)) * (6.35 - TREE.y0); };
+  const ringY = function(r){ return TREE.y0 + (r / (TREE.rings - 1)) * (TREE_FOLIAGE_TOP - TREE.y0); };
 
   for(let t = 0; t < TREE.tiers; t++){
     const buf = newBuf();
@@ -1524,7 +1569,7 @@ function buildFoliage(){
     if(t === TREE.tiers - 1){                       /* 树尖 */
       for(let i = 0; i < 8; i++){
         const yaw = i / 8 * Math.PI * 2 + 0.3;
-        addFrond(buf, mkFrond(yaw, 6.3 - originY, 0.6, 0.42, 1.15, 0.05, (rnd() - 0.5) * 2.4, rnd, true));
+        addFrond(buf, mkFrond(yaw, TREE_FOLIAGE_TOP - originY, 0.6, 0.42, 1.15, 0.05, (rnd() - 0.5) * 2.4, rnd, true));
       }
     }
     const mesh = new THREE.Mesh(bufToGeometry(buf), mat);
@@ -1544,8 +1589,9 @@ function buildTrunk(){
   treeGroup.add(trunkMesh);
 
   /* 暗色内芯：挡住枝叶间的缝隙，形成体积感与阴影 */
-  const coreGeo = new THREE.CylinderGeometry(0.03, 1.6, 5.4, 24, 1, true);
-  coreGeo.translate(0, 2.7, 0);
+  const coreHeight = TREE.y1 - 1.2;
+  const coreGeo = new THREE.CylinderGeometry(0.03, 1.6, coreHeight, 24, 1, true);
+  coreGeo.translate(0, coreHeight * 0.5, 0);
   coreMesh = new THREE.Mesh(coreGeo, new THREE.MeshStandardMaterial({
     color: 0x0b2a18, roughness: 1, emissive: 0x04170c, side: THREE.DoubleSide
   }));
@@ -1555,17 +1601,18 @@ function buildTrunk(){
 }
 function buildGarland(){
   const points = [];
-  const steps = 420, turns = 6.4;
+  const turns = (TREE_DECOR_TOP - (TREE.y0 + 0.35)) * 1.52;
+  const steps = Math.ceil(turns * 8 * 8);
   for(let i = 0; i <= steps; i++){
     const t = i / steps;
     const a = t * Math.PI * 2 * turns;
     const swag = Math.sin(((t * turns * 8) % 1) * Math.PI) * 0.13;   /* 每圈 8 个下垂弧 */
-    const y = TREE.y0 + 0.35 + t * (6.0 - TREE.y0 - 0.35) - swag;
+    const y = TREE.y0 + 0.35 + t * (TREE_DECOR_TOP - TREE.y0 - 0.35) - swag;
     const r = treeR(y) + 0.2;
     points.push(new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r));
   }
   const curve = new THREE.CatmullRomCurve3(points);
-  const geo = new THREE.TubeGeometry(curve, 840, 0.026, 5, false);
+  const geo = new THREE.TubeGeometry(curve, steps * 2, 0.026, 5, false);
   garlandIdxTotal = geo.index.count;
   geo.setDrawRange(0, 0);
   garlandMesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
@@ -1603,10 +1650,11 @@ function buildOrnaments(anchors){
   const capMat = new THREE.MeshStandardMaterial({ color: 0xd9b25a, metalness: 0.6, roughness: 0.3 });
   const ballGeo = new THREE.SphereGeometry(1, 20, 14);
   const capGeo = new THREE.CylinderGeometry(0.3, 0.36, 0.32, 8);
-  const pool = anchors.tips.filter(function(a){ return a.y > 1.5 && a.y < 6.1; });
+  const ornamentLow = 1.5, ornamentHigh = TREE_DECOR_TOP;
+  const pool = anchors.tips.filter(function(a){ return a.y > ornamentLow && a.y < ornamentHigh; });
   const chosen = pickSpread(pool, 30, 0.95, rnd);
   chosen.forEach(function(a, i){
-    const size = 0.09 + 0.07 * (1 - (a.y - 1.5) / 4.6);
+    const size = 0.09 + 0.07 * (1 - clamp((a.y - ornamentLow) / (ornamentHigh - ornamentLow), 0, 1));
     const g = new THREE.Group();
     g.position.set(a.x * 0.97, a.y - 0.02, a.z * 0.97);
     const ball = new THREE.Mesh(ballGeo, mats[Math.floor(rnd() * mats.length)]);
@@ -1626,7 +1674,7 @@ function buildOrnaments(anchors){
 function buildLights(anchors){
   const rnd = mulberry32(2024);
   const palette = [0xff5a4d, 0xffd45a, 0x62f59a, 0x5ab4ff, 0xff8a3d, 0xff7be0, 0xfff1c9];
-  const pts = pickSpread(anchors.pts.filter(function(a){ return a.y > 1.3 && a.y < 6.4; }), 110, 0.5, rnd);
+  const pts = pickSpread(anchors.pts.filter(function(a){ return a.y > 1.3 && a.y < TREE_FOLIAGE_TOP; }), 110, 0.5, rnd);
   lightFx = makeGlowPoints(pts.length);
   const col = new THREE.Color();
   pts.forEach(function(p, i){
@@ -1786,7 +1834,8 @@ function buildNotes3D(){
   const rnd = mulberry32(555);
   for(let i = 0; i < NOTE_COUNT; i++){
     const t = (i + 0.5) / NOTE_COUNT;
-    const y = 2.0 + t * 4.1;
+    const noteLow = TREE.y0 + 0.55;
+    const y = noteLow + t * (TREE_DECOR_TOP - noteLow);
     const r = treeR(y) + 0.34;
     const a = i * 2.399963 + 1.7;
     const x = r * Math.cos(a), z = r * Math.sin(a);
@@ -1801,7 +1850,7 @@ function buildNotes3D(){
     mesh.rotation.y = Math.PI / 2 - a;
     const rz = (rnd() - 0.5) * 0.3;
     mesh.rotation.z = rz;
-    mesh.userData = { tx: x, ty: y, tz: z, a: a, rz: rz, landed: false, ph: rnd() * 6.28 };
+    mesh.userData = { tx: x, ty: y, tz: z, a: a, rz: rz, landed: false, ph: rnd() * 6.28, collisionRadius: 0.48, mass: 0.65 + rnd() * 0.7, restitution: 0.42 + rnd() * 0.18, vel: new THREE.Vector3(), anchor: new THREE.Vector3(x,y,z), angularVel: (rnd()-.5)*0.7, physicsReady: false };
     mesh.scale.setScalar(0.001);
     treeGroup.add(mesh);
     noteMeshes.push(mesh);
@@ -1882,7 +1931,7 @@ function initThree(){
   const fill = new THREE.PointLight(0x83b6d4, 0.5, 45, 2);
   fill.position.set(-8, 5, -6); scene3.add(fill);
   topLight = new THREE.PointLight(0xffcc66, 0.2, 22, 2);
-  topLight.position.set(0, 7.6, 0); scene3.add(topLight);
+  topLight.position.set(0, TREE.starY - 0.25, 0); scene3.add(topLight);
 
   treeGroup = new THREE.Group();
   scene3.add(treeGroup);
@@ -1964,14 +2013,15 @@ function startThreeScene(){
   });
 
   /* 树干 → 树冠自下而上逐层长出（带一点旋转与回弹） */
-  addTween({ delay: 0.1, dur: 0.7, ease: easeOutCubic,
+  addTween({ delay: 0.1, dur: 0.95, ease: easeOutCubic,
     onUpdate: function(e){ trunkMesh.scale.y = Math.max(0.001, e); } });
-  addTween({ delay: 0.45, dur: 1.9, ease: easeOutCubic,
+  addTween({ delay: 0.25, dur: 2.8, ease: easeOutCubic,
     onUpdate: function(e){ coreMesh.scale.setScalar(Math.max(0.001, e)); } });
+  const growEnd = 0.45 + (TREE.tiers - 1) * 0.22 + 1.0;
   tierMeshes.forEach(function(m, i){
     const dir = i % 2 ? 1 : -1;
     addTween({
-      delay: 0.45 + i * 0.17, dur: 0.85, ease: function(t){ return easeOutBack(t, 1.2); },
+      delay: 0.45 + i * 0.22, dur: 1.0, ease: function(t){ return easeOutBack(t, 1.2); },
       onUpdate: function(e, k){
         m.scale.setScalar(Math.max(0.001, e));
         m.rotation.y = (1 - easeOutCubic(k)) * dir * 0.9;
@@ -1981,29 +2031,29 @@ function startThreeScene(){
   });
 
   /* 金色彩带一圈圈绕上树 */
-  addTween({ delay: 1.7, dur: 1.8, ease: easeInOutCubic,
+  addTween({ delay: growEnd + 0.12, dur: 2.2, ease: easeInOutCubic,
     onUpdate: function(e){
       garlandMesh.geometry.setDrawRange(0, Math.floor(e * garlandIdxTotal / 3) * 3);
     } });
 
   /* 彩球逐个弹出 */
   ornaments.forEach(function(g, i){
-    addTween({ delay: 2.0 + Math.random() * 1.2, dur: 0.72, ease: function(t){ return easeOutBack(t, 1.25); },
+    addTween({ delay: growEnd + 0.25 + Math.random() * 1.0, dur: 0.82, ease: function(t){ return easeOutBack(t, 1.25); },
       onUpdate: function(e){ g.scale.setScalar(Math.max(0.001, e)); } });
   });
 
   /* 礼物落地 */
   gifts.forEach(function(g, i){
-    addTween({ delay: 2.4 + i * 0.12, dur: 0.82, ease: function(t){ return easeOutBack(t, 1.18); },
+    addTween({ delay: growEnd + 0.85 + i * 0.12, dur: 0.9, ease: function(t){ return easeOutBack(t, 1.18); },
       onUpdate: function(e){ g.scale.setScalar(Math.max(0.001, e)); } });
   });
 
   /* 彩灯：由下至上依次点亮 */
   lightData.forEach(function(d){
     const frac = clamp((d.y - TREE.y0) / (TREE.y1 - TREE.y0), 0, 1);
-    d.onAt = 2.2 + frac * 1.8 + Math.random() * 0.15;
+    d.onAt = growEnd + 0.25 + frac * 2.0 + Math.random() * 0.15;
   });
-  addTween({ delay: 2.4, dur: 2.0, ease: easeOutCubic,
+  addTween({ delay: growEnd + 0.25, dur: 2.0, ease: easeOutCubic,
     onUpdate: function(e){ poolMat.opacity = 0.3 * e; } });
 
   /* 魔法微光 */
@@ -2011,7 +2061,7 @@ function startThreeScene(){
 
   /* 星星从天而降，伴随一次星芒闪耀 */
   addTween({
-    delay: 2.9, dur: 1.1, ease: function(t){ return easeOutBack(t, 1.3); },
+    delay: growEnd + 2.2, dur: 1.1, ease: function(t){ return easeOutBack(t, 1.3); },
     onUpdate: function(e, k){
       starGroup.visible = true;
       starGroup.position.y = 14 + (TREE.starY - 14) * e;
@@ -2025,12 +2075,20 @@ function startThreeScene(){
   /* 心愿便签沿弧线飞来，挂到树上 */
   noteMeshes.forEach(function(m, i){
     const u = m.userData;
-    const sx = u.tx * 2.6, sy = u.ty + 6 + Math.random() * 5, sz = u.tz * 2.6;
-    const cx = (sx + u.tx) / 2 + (-Math.sin(u.a)) * 3.0;
-    const cy = (sy + u.ty) / 2 + 1.0;
-    const cz = (sz + u.tz) / 2 + Math.cos(u.a) * 3.0;
+    /* 从画面四面八方飞入：左右、前后、上方随机起飞，形成明显的空间汇聚感。 */
+    const side = i % 4;
+    const spread = 9 + Math.random() * 4;
+    let sx = u.tx, sy = u.ty, sz = u.tz;
+    if(side === 0){ sx = -spread; sy += (Math.random()-.5)*5; sz = (Math.random()-.5)*10; }
+    if(side === 1){ sx = spread; sy += (Math.random()-.5)*5; sz = (Math.random()-.5)*10; }
+    if(side === 2){ sz = -spread; sy += (Math.random()-.5)*5; sx = (Math.random()-.5)*10; }
+    if(side === 3){ sz = spread; sy += (Math.random()-.5)*5; sx = (Math.random()-.5)*10; }
+    if(i % 7 === 0){ sy = 12 + Math.random()*4; sx = (Math.random()-.5)*9; sz = (Math.random()-.5)*9; }
+    const cx = (sx + u.tx) / 2 + (-Math.sin(u.a)) * (2.5 + Math.random()*2.5);
+    const cy = (sy + u.ty) / 2 + (Math.random()-.25)*2.8;
+    const cz = (sz + u.tz) / 2 + Math.cos(u.a) * (2.5 + Math.random()*2.5);
     addTween({
-      delay: 3.4 + i * 0.05, dur: 1.3,
+      delay: growEnd + 3.65 + i * 0.075 + Math.random() * 0.4, dur: 1.75,
       ease: easeOutCubic,
       onUpdate: function(e, k){
         const q = 1 - e;
@@ -2041,7 +2099,7 @@ function startThreeScene(){
         );
         m.scale.setScalar(Math.max(0.001, easeOutBack(k, 1.4)));
       },
-      onDone: function(){ u.landed = true; }
+      onDone: function(){ u.landed = true; u.physicsReady = true; u.anchor.set(u.tx,u.ty,u.tz); u.vel.set((Math.random()-.5)*0.18, -0.12-Math.random()*0.12, (Math.random()-.5)*0.18); u.angularVel = (Math.random()-.5)*0.9; }
     });
   });
 
@@ -2126,11 +2184,56 @@ function animate(){
     g.rotation.z = Math.sin(sceneTime * 1.3 + g.userData.ph) * 0.05;
     g.rotation.x = Math.cos(sceneTime * 1.1 + g.userData.ph) * 0.035;
   }
+  /* 便签刚体近似物理：重力、惯性、空气阻尼、碰撞反弹、悬挂弹簧与角惯性 */
+  const noteGravity = -5.8;
+  const airDrag = Math.exp(-1.05 * dt);
   for(let i = 0; i < noteMeshes.length; i++){
     const m = noteMeshes[i], u = m.userData;
-    if(!u.landed) continue;
-    m.rotation.z = u.rz + Math.sin(sceneTime * 1.1 + u.ph) * 0.06;
-    m.rotation.x = Math.sin(sceneTime * 0.9 + u.ph * 1.7) * 0.04;
+    if(!u.landed || !u.physicsReady) continue;
+    /* 悬挂点提供弹性约束；重力使纸片自然下垂，阻尼逐渐收敛 */
+    const dx = u.anchor.x - m.position.x;
+    const dy = u.anchor.y - m.position.y;
+    const dz = u.anchor.z - m.position.z;
+    u.vel.x += (dx * 15.0) * dt;
+    u.vel.y += (noteGravity + dy * 15.0) * dt;
+    u.vel.z += (dz * 15.0) * dt;
+    u.vel.multiplyScalar(airDrag);
+    m.position.addScaledVector(u.vel, dt);
+    u.angularVel += (-m.rotation.z + u.rz) * 8.0 * dt;
+    u.angularVel *= Math.exp(-1.7 * dt);
+    m.rotation.z += u.angularVel * dt;
+    m.rotation.x += (-m.rotation.x) * Math.min(1, dt * 2.0);
+    m.rotation.y += (-m.rotation.y) * Math.min(1, dt * 2.0);
+  }
+  /* 便签之间按质量分配穿透修正，并施加恢复系数冲量 */
+  for(let i = 0; i < noteMeshes.length; i++){
+    const a = noteMeshes[i], ua = a.userData;
+    if(!ua.landed || !ua.physicsReady) continue;
+    for(let j = i + 1; j < noteMeshes.length; j++){
+      const b = noteMeshes[j], ub = b.userData;
+      if(!ub.landed || !ub.physicsReady) continue;
+      const delta = new THREE.Vector3().subVectors(a.position, b.position);
+      let dist = delta.length();
+      const minDist = ua.collisionRadius + ub.collisionRadius;
+      if(dist >= minDist) continue;
+      if(dist < 0.0001){ delta.set((i%2)?1:-1, 0.15, (j%2)?1:-1); dist = delta.length(); }
+      const normal = delta.multiplyScalar(1 / dist);
+      const invA = 1 / ua.mass, invB = 1 / ub.mass;
+      const invSum = invA + invB;
+      const penetration = minDist - dist;
+      a.position.addScaledVector(normal, penetration * (invA / invSum) * 0.82);
+      b.position.addScaledVector(normal, -penetration * (invB / invSum) * 0.82);
+      const relative = new THREE.Vector3().subVectors(ua.vel, ub.vel);
+      const along = relative.dot(normal);
+      if(along < 0){
+        const restitution = Math.min(ua.restitution, ub.restitution);
+        const impulse = -(1 + restitution) * along / invSum;
+        ua.vel.addScaledVector(normal, impulse * invA);
+        ub.vel.addScaledVector(normal, -impulse * invB);
+        ua.angularVel += (normal.x - normal.z) * impulse * 0.08;
+        ub.angularVel -= (normal.x - normal.z) * impulse * 0.08;
+      }
+    }
   }
 
   /* 雪花：缓降并左右飘移，落到雪面后从高处重新生成 */
